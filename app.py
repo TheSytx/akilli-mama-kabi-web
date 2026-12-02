@@ -312,15 +312,28 @@ st.markdown(
         border: 1.5px solid rgba(245, 158, 11, 0.45) !important;
     }
 
-    /* Ortadaki Yuvarlak Tıklanabilir Kilit Butonu (Toggle) */
+    /* Ortadaki Yuvarlak Tıklanabilir Kilit Butonu (Tam Ortalanmış Toggle) */
     .st-key-btn_lock_open,
     .st-key-btn_lock_closed {
+        width: 100% !important;
         display: flex !important;
         justify-content: center !important;
+        align-items: center !important;
+    }
+    .st-key-btn_lock_open > div,
+    .st-key-btn_lock_closed > div,
+    .st-key-btn_lock_open [data-testid="stButton"],
+    .st-key-btn_lock_closed [data-testid="stButton"] {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
     }
     .st-key-btn_lock_open button,
     .st-key-btn_lock_closed button {
         width: 118px !important;
+        min-width: 118px !important;
+        max-width: 118px !important;
         height: 118px !important;
         min-height: 118px !important;
         border-radius: 50% !important;
@@ -543,10 +556,19 @@ if "portion_preset" not in st.session_state:
     st.session_state.portion_preset = "1"
 if "portion_custom" not in st.session_state:
     st.session_state.portion_custom = 2
+if "cb_portion_1" not in st.session_state:
+    st.session_state.cb_portion_1 = True
+    st.session_state.cb_portion_3 = False
+    st.session_state.cb_portion_5 = False
+    st.session_state.cb_portion_other = False
 
 
 def select_portion(choice: str) -> None:
     st.session_state.portion_preset = choice
+    st.session_state.cb_portion_1 = choice == "1"
+    st.session_state.cb_portion_3 = choice == "3"
+    st.session_state.cb_portion_5 = choice == "5"
+    st.session_state.cb_portion_other = choice == "other"
 
 
 def get_active_portion() -> int:
@@ -831,19 +853,17 @@ def render_dashboard():
             )
             st.rerun()
 
-    # Açılır Porsiyon Hazır Ayarları (1, 3, 5, Diğer — Checkbox)
+    # Açılır Porsiyon Hazır Ayarları (1, 3, 5, Diğer — Tekli Checkbox)
     if st.session_state.portion_dropdown_open:
         with st.container(border=True, key="portion_panel"):
             st.markdown(
                 '<div class="muted-label" style="margin-bottom:10px;">PORSİYON AYARI (SANİYE)</div>',
                 unsafe_allow_html=True,
             )
-            preset = st.session_state.portion_preset
             cb1, cb2, cb3, cb4 = st.columns(4)
             with cb1:
                 st.checkbox(
                     "1",
-                    value=(preset == "1"),
                     key="cb_portion_1",
                     on_change=select_portion,
                     args=("1",),
@@ -851,7 +871,6 @@ def render_dashboard():
             with cb2:
                 st.checkbox(
                     "3",
-                    value=(preset == "3"),
                     key="cb_portion_3",
                     on_change=select_portion,
                     args=("3",),
@@ -859,7 +878,6 @@ def render_dashboard():
             with cb3:
                 st.checkbox(
                     "5",
-                    value=(preset == "5"),
                     key="cb_portion_5",
                     on_change=select_portion,
                     args=("5",),
@@ -867,15 +885,14 @@ def render_dashboard():
             with cb4:
                 st.checkbox(
                     "Diğer",
-                    value=(preset == "other"),
                     key="cb_portion_other",
                     on_change=select_portion,
                     args=("other",),
                 )
 
-            if preset == "other":
+            if st.session_state.portion_preset == "other":
                 st.number_input(
-                    "Özel Porsiyon / Saniye (1 - 10)",
+                    "Özel Süre / Porsiyon (Saniye: 1 - 10)",
                     min_value=1,
                     max_value=10,
                     step=1,
