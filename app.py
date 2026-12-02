@@ -10,25 +10,10 @@ import streamlit as st
 
 TR_TZ = timezone(timedelta(hours=3))
 
-# Temiz Vector SVG İkonlar (Windows'un eski sistem emojileri yerine modern ikonlar)
 SVG_PAW = """
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/>
   <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
-</svg>
-"""
-
-SVG_LOCK_OPEN = """
-<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
-  <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
-</svg>
-"""
-
-SVG_LOCK_CLOSED = """
-<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
-  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
 </svg>
 """
 
@@ -311,38 +296,66 @@ st.markdown(
         background: rgba(148, 163, 184, 0.16) !important;
     }
 
-    /* Büyük Mama Kabı Durum Kartı */
-    .status-card {
-        background: var(--secondary-background-color);
-        border-radius: 24px;
-        padding: 26px 20px 20px 20px;
+    /* Büyük Mama Kabı Durum Kartı (İçinde Tıklanabilir Kilit Butonu) */
+    .st-key-status_card_open,
+    .st-key-status_card_closed {
+        background: var(--secondary-background-color) !important;
+        border-radius: 24px !important;
+        padding: 22px 20px 18px 20px !important;
+        margin: 10px 0 14px 0 !important;
         text-align: center;
-        margin: 8px 0 14px 0;
-        transition: border-color 0.2s ease;
     }
-    .status-open {
-        border: 1.5px solid rgba(16, 185, 129, 0.5);
+    .st-key-status_card_open {
+        border: 1.5px solid rgba(16, 185, 129, 0.52) !important;
     }
-    .status-closed {
-        border: 1.5px solid rgba(245, 158, 11, 0.42);
+    .st-key-status_card_closed {
+        border: 1.5px solid rgba(245, 158, 11, 0.45) !important;
     }
-    .circle-badge {
-        width: 118px;
-        height: 118px;
-        border-radius: 59px;
-        margin: 0 auto 16px auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+
+    /* Ortadaki Yuvarlak Tıklanabilir Kilit Butonu (Toggle) */
+    .st-key-btn_lock_open,
+    .st-key-btn_lock_closed {
+        display: flex !important;
+        justify-content: center !important;
     }
-    .circle-open {
-        background: rgba(16, 185, 129, 0.12);
-        border: 3px solid #10B981;
+    .st-key-btn_lock_open button,
+    .st-key-btn_lock_closed button {
+        width: 118px !important;
+        height: 118px !important;
+        min-height: 118px !important;
+        border-radius: 50% !important;
+        padding: 0 !important;
+        margin: 4px auto 6px auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: transform 0.15s ease, box-shadow 0.2s ease !important;
     }
-    .circle-closed {
-        background: rgba(245, 158, 11, 0.12);
-        border: 3px solid #F59E0B;
+    .st-key-btn_lock_open button {
+        background: rgba(16, 185, 129, 0.14) !important;
+        border: 3px solid #10B981 !important;
+        color: #10B981 !important;
     }
+    .st-key-btn_lock_open button:hover {
+        transform: scale(1.04);
+        box-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
+    }
+    .st-key-btn_lock_closed button {
+        background: rgba(245, 158, 11, 0.14) !important;
+        border: 3px solid #F59E0B !important;
+        color: #F59E0B !important;
+    }
+    .st-key-btn_lock_closed button:hover {
+        transform: scale(1.04);
+        box-shadow: 0 0 22px rgba(245, 158, 11, 0.32);
+    }
+    .st-key-btn_lock_open button span[data-testid="stIconMaterial"],
+    .st-key-btn_lock_closed button span[data-testid="stIconMaterial"] {
+        font-size: 50px !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+    }
+
     .metrics-bar {
         display: flex;
         justify-content: space-around;
@@ -351,7 +364,7 @@ st.markdown(
         border: 1px solid rgba(148, 163, 184, 0.16);
         border-radius: 12px;
         padding: 10px 14px;
-        margin-top: 18px;
+        margin-top: 14px;
         font-size: 13px;
         color: var(--text-color);
     }
@@ -378,7 +391,7 @@ st.markdown(
         font-size: 13.5px;
         color: var(--text-color);
         opacity: 0.72;
-        margin-top: 6px;
+        margin-top: 4px;
     }
 
     /* Kontrol Tuşları — Mobil Uygulamadaki Büyük Kart Buton Tasarımı */
@@ -428,7 +441,7 @@ st.markdown(
         filter: brightness(1.12);
     }
 
-    /* 1 Porsiyon Mama Dök Butonu */
+    /* Porsiyon Mama Dök Butonu + Yanındaki Aşağı Ok Butonu */
     .st-key-btn_feed button {
         min-height: 54px !important;
         border-radius: 16px !important;
@@ -437,12 +450,38 @@ st.markdown(
         background: #1E293B !important;
         border: 1.5px solid #334155 !important;
         color: #F8FAFC !important;
-        margin-top: 2px;
         transition: all 0.15s ease !important;
     }
     .st-key-btn_feed button:hover {
         background: #273549 !important;
         border-color: #475569 !important;
+    }
+    .st-key-btn_portion_toggle button {
+        min-height: 54px !important;
+        border-radius: 16px !important;
+        background: #1E293B !important;
+        border: 1.5px solid #334155 !important;
+        color: #F8FAFC !important;
+        padding: 0 !important;
+        transition: all 0.15s ease !important;
+    }
+    .st-key-btn_portion_toggle button:hover {
+        background: #273549 !important;
+        border-color: #10B981 !important;
+        color: #10B981 !important;
+    }
+    .st-key-btn_portion_toggle button span[data-testid="stIconMaterial"] {
+        font-size: 24px !important;
+        margin: 0 !important;
+    }
+
+    /* Açılır Porsiyon Checkbox Paneli */
+    .st-key-portion_panel {
+        background: var(--secondary-background-color) !important;
+        border: 1px solid rgba(148, 163, 184, 0.22) !important;
+        border-radius: 16px !important;
+        padding: 14px 16px !important;
+        margin-top: 6px !important;
     }
 
     /* Giriş & Yüklenme Kartları */
@@ -491,13 +530,34 @@ st.markdown(
 
 MQTT_BROKER, MQTT_PORT, TOPIC_PREFIX, APP_PASSWORD = load_secrets()
 
-# --- Oturum Durumları ---
+# --- Oturum & Porsiyon Durumları ---
 if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
 if "is_loading_panel" not in st.session_state:
     st.session_state.is_loading_panel = False
 if "login_error" not in st.session_state:
     st.session_state.login_error = False
+if "portion_dropdown_open" not in st.session_state:
+    st.session_state.portion_dropdown_open = False
+if "portion_preset" not in st.session_state:
+    st.session_state.portion_preset = "1"
+if "portion_custom" not in st.session_state:
+    st.session_state.portion_custom = 2
+
+
+def select_portion(choice: str) -> None:
+    st.session_state.portion_preset = choice
+
+
+def get_active_portion() -> int:
+    preset = st.session_state.portion_preset
+    if preset == "1":
+        return 1
+    if preset == "3":
+        return 3
+    if preset == "5":
+        return 5
+    return int(st.session_state.portion_custom)
 
 
 def try_login() -> None:
@@ -645,7 +705,7 @@ def render_dashboard():
             '</span>'
         )
 
-    # Tek Parça Durum Çubuğu (Rozetler Solda, Yenile Sağda Aynı Kutu İçinde)
+    # Tek Parça Durum Çubuğu (Rozetler Solda, Yenile Sağda Aynı Hizada)
     with st.container(border=True, key="status_bar_container"):
         pills_col, refresh_col = st.columns([3.8, 1.2], vertical_alignment="center")
         with pills_col:
@@ -664,38 +724,52 @@ def render_dashboard():
                 time.sleep(0.3)
                 st.rerun()
 
-    # Büyük Durum Kartı
-    card_cls = "status-open" if is_open else "status-closed"
-    circle_cls = "circle-open" if is_open else "circle-closed"
-    lock_svg = SVG_LOCK_OPEN if is_open else SVG_LOCK_CLOSED
+    # Büyük Durum Kartı + Ortadaki Tıklanabilir Kilit Toggle Butonu
+    card_key = "status_card_open" if is_open else "status_card_closed"
     title_color = "#10B981" if is_open else "#F59E0B"
     title_text = "KAPAK AÇIK" if is_open else "KAPAK KAPALI"
     desc_text = (
-        f"Mama kabı kapağı şu an açık ({state['aci']}°)."
+        f"Mama kabı kapağı şu an açık ({state['aci']}°). Kapatmak için kilide dokunun."
         if is_open
-        else f"Mama kabı kapağı şu an kapalı ({state['aci']}°)."
+        else f"Mama kabı kapağı şu an kapalı ({state['aci']}°). Açmak için kilide dokunun."
     )
 
-    st.markdown(
-        f"""
-        <div class="status-card {card_cls}">
-            <div class="muted-label" style="margin-bottom:16px;">MAMA KABI DURUMU</div>
-            <div class="circle-badge {circle_cls}">{lock_svg}</div>
-            <div style="font-size:25px; font-weight:800; color:{title_color}; letter-spacing:0.6px;">
-                {title_text}
-            </div>
-            <div class="muted-desc">{desc_text}</div>
-            <div class="metrics-bar">
-                <span class="metric-item">{SVG_CHIP} Servo: <b>{state['aci']}°</b> ({'Açık' if is_open else 'Kapalı'})</span>
-                <span class="metric-divider"></span>
-                <span class="metric-item">{SVG_CLOCK} Son İşlem: <b>{state['last_updated']}</b></span>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    with st.container(border=True, key=card_key):
+        st.markdown(
+            '<div class="muted-label" style="text-align:center; margin-bottom:10px;">MAMA KABI DURUMU</div>',
+            unsafe_allow_html=True,
+        )
 
-    # Kontrol Tuşları (Aktif duruma göre parlak yeşil / kehribar)
+        lock_key = "btn_lock_open" if is_open else "btn_lock_closed"
+        lock_icon = ":material/lock_open:" if is_open else ":material/lock:"
+        if st.button(
+            "",
+            key=lock_key,
+            icon=lock_icon,
+            help="Kapağı açmak veya kapatmak için tıklayın",
+        ):
+            manager.send_command("kapat" if is_open else "ac")
+            time.sleep(0.35)
+            st.rerun()
+
+        st.markdown(
+            f"""
+            <div style="text-align:center;">
+                <div style="font-size:25px; font-weight:800; color:{title_color}; letter-spacing:0.6px; margin-top:4px;">
+                    {title_text}
+                </div>
+                <div class="muted-desc">{desc_text}</div>
+                <div class="metrics-bar">
+                    <span class="metric-item">{SVG_CHIP} Servo: <b>{state['aci']}°</b> ({'Açık' if is_open else 'Kapalı'})</span>
+                    <span class="metric-divider"></span>
+                    <span class="metric-item">{SVG_CLOCK} Son İşlem: <b>{state['last_updated']}</b></span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    # Kontrol Tuşları
     st.markdown(
         '<div class="muted-label" style="margin:6px 0 10px 4px;">KONTROL TUŞLARI</div>',
         unsafe_allow_html=True,
@@ -726,15 +800,87 @@ def render_dashboard():
             time.sleep(0.35)
             st.rerun()
 
-    if st.button(
-        "1 PORSİYON MAMA DÖK (1 Saniye)",
-        key="btn_feed",
-        use_container_width=True,
-        icon=":material/restaurant:",
-    ):
-        manager.send_command("besle:1")
-        time.sleep(0.35)
-        st.rerun()
+    # Porsiyon Mama Dök Butonu + Yanında Aşağı/Yukarı Ok Butonu
+    active_portion = get_active_portion()
+    feed_col, arrow_col = st.columns([5.1, 0.9], vertical_alignment="center")
+    with feed_col:
+        if st.button(
+            f"{active_portion} PORSİYON MAMA DÖK ({active_portion} Saniye)",
+            key="btn_feed",
+            use_container_width=True,
+            icon=":material/restaurant:",
+        ):
+            manager.send_command(f"besle:{active_portion}")
+            time.sleep(0.35)
+            st.rerun()
+    with arrow_col:
+        arrow_icon = (
+            ":material/keyboard_arrow_up:"
+            if st.session_state.portion_dropdown_open
+            else ":material/keyboard_arrow_down:"
+        )
+        if st.button(
+            "",
+            key="btn_portion_toggle",
+            use_container_width=True,
+            icon=arrow_icon,
+            help="Porsiyon ayarlarını aç / kapat",
+        ):
+            st.session_state.portion_dropdown_open = (
+                not st.session_state.portion_dropdown_open
+            )
+            st.rerun()
+
+    # Açılır Porsiyon Hazır Ayarları (1, 3, 5, Diğer — Checkbox)
+    if st.session_state.portion_dropdown_open:
+        with st.container(border=True, key="portion_panel"):
+            st.markdown(
+                '<div class="muted-label" style="margin-bottom:10px;">PORSİYON AYARI (SANİYE)</div>',
+                unsafe_allow_html=True,
+            )
+            preset = st.session_state.portion_preset
+            cb1, cb2, cb3, cb4 = st.columns(4)
+            with cb1:
+                st.checkbox(
+                    "1",
+                    value=(preset == "1"),
+                    key="cb_portion_1",
+                    on_change=select_portion,
+                    args=("1",),
+                )
+            with cb2:
+                st.checkbox(
+                    "3",
+                    value=(preset == "3"),
+                    key="cb_portion_3",
+                    on_change=select_portion,
+                    args=("3",),
+                )
+            with cb3:
+                st.checkbox(
+                    "5",
+                    value=(preset == "5"),
+                    key="cb_portion_5",
+                    on_change=select_portion,
+                    args=("5",),
+                )
+            with cb4:
+                st.checkbox(
+                    "Diğer",
+                    value=(preset == "other"),
+                    key="cb_portion_other",
+                    on_change=select_portion,
+                    args=("other",),
+                )
+
+            if preset == "other":
+                st.number_input(
+                    "Özel Porsiyon / Saniye (1 - 10)",
+                    min_value=1,
+                    max_value=10,
+                    step=1,
+                    key="portion_custom",
+                )
 
 
 render_dashboard()
